@@ -97,6 +97,10 @@ public class LibraryService {
     }
 
     Book entity = book.get();
+    // cant reserve book you already have
+    if (memberId.equals(entity.getLoanedTo())) {
+      return Result.failure("ALREADY_LOANED");
+    }
     List<String> queue = entity.getReservationQueue();
     // cant reserve multiple times
     if (queue.contains(memberId)) {
