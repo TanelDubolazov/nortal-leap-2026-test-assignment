@@ -83,7 +83,16 @@ public class LibraryService {
     }
 
     Book entity = book.get();
-    entity.getReservationQueue().add(memberId);
+    List<String> queue = entity.getReservationQueue();
+    // cant reserve multiple times
+    if (queue.contains(memberId)) {
+      return Result.failure("ALREADY_RESERVED");
+    }
+    // if book is free just borrow it
+    if (entity.getLoanedTo() == null && queue.isEmpty()) {
+      return borrowBook(bookId, memberId);
+    }
+    queue.add(memberId);
     bookRepository.save(entity);
     return Result.success();
   }
