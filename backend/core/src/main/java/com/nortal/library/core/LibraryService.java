@@ -67,8 +67,22 @@ public class LibraryService {
     }
     entity.setLoanedTo(null);
     entity.setDueDate(null);
-    String nextMember =
-        entity.getReservationQueue().isEmpty() ? null : entity.getReservationQueue().get(0);
+
+    // hand off to next eligible member in queue
+    List<String> queue = entity.getReservationQueue();
+    String nextMember = null;
+    while (queue.size() > 0) {
+      String candidate = queue.get(0);
+      queue.remove(0);
+      // skip deleted or over-limit members
+      if (canMemberBorrow(candidate)) {
+        entity.setLoanedTo(candidate);
+        entity.setDueDate(LocalDate.now().plusDays(DEFAULT_LOAN_DAYS));
+        nextMember = candidate;
+        break;
+      }
+    }
+
     bookRepository.save(entity);
     return ResultWithNext.success(nextMember);
   }
