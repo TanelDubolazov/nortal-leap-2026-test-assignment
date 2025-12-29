@@ -33,6 +33,21 @@ public class LibraryService {
       return Result.failure("BORROW_LIMIT");
     }
     Book entity = book.get();
+    // check if book is already loaned out
+    if (entity.getLoanedTo() != null) {
+      if (entity.getLoanedTo().equals(memberId)) {
+        return Result.failure("ALREADY_LOANED");
+      }
+      return Result.failure("BOOK_UNAVAILABLE");
+    }
+    // cant skip the queue
+    List<String> queue = entity.getReservationQueue();
+    if (queue.size() > 0 && !queue.get(0).equals(memberId)) {
+      return Result.failure("QUEUE_EXISTS");
+    }
+    if (queue.contains(memberId)) {
+      queue.remove(memberId);
+    }
     entity.setLoanedTo(memberId);
     entity.setDueDate(LocalDate.now().plusDays(DEFAULT_LOAN_DAYS));
     bookRepository.save(entity);
