@@ -12,6 +12,7 @@ frontend/.angular/cache
 # Backend Gradle
 backend/.gradle
 backend/build
+backend/*/build
 .gradle/
 .gradle/**/*
 
@@ -37,3 +38,7 @@ backend/api/spy.log
 # Internal-only
 internal/
 backend/hidden-tests/
+
+# Local notes
+notes.md
+todo.md
