@@ -16,3 +16,8 @@ Used Copilot for Java/Spring syntax and best practices instead of documentation 
 
 - Member can't reserve a book they already have loaned (prevents meaningless queue entries)
 - Return validation requires memberId even though API marks it optional (needed to enforce "only borrower can return")
+- Members cannot be deleted while they have books on loan
+- Deleting a member removes them from all reservation queues
+- Deleting a book clears its loan (no longer counts towards member's limit)
+- Deleting a book removes all its reservations
+- Creating a book/member with an existing ID returns ALREADY_EXISTS (no silent overwrite)

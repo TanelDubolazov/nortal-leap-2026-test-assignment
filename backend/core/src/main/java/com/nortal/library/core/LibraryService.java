@@ -217,6 +217,9 @@ public class LibraryService {
     if (id == null || title == null) {
       return Result.failure("INVALID_REQUEST");
     }
+    if (bookRepository.findById(id).isPresent()) {
+      return Result.failure("ALREADY_EXISTS");
+    }
     bookRepository.save(new Book(id, title));
     return Result.success();
   }
@@ -249,6 +252,9 @@ public class LibraryService {
     if (id == null || name == null) {
       return Result.failure("INVALID_REQUEST");
     }
+    if (memberRepository.existsById(id)) {
+      return Result.failure("ALREADY_EXISTS");
+    }
     memberRepository.save(new Member(id, name));
     return Result.success();
   }
@@ -271,6 +277,16 @@ public class LibraryService {
     Optional<Member> existing = memberRepository.findById(id);
     if (existing.isEmpty()) {
       return Result.failure("MEMBER_NOT_FOUND");
+    }
+    // cant delete member with active loans
+    if (bookRepository.countByLoanedTo(id) > 0) {
+      return Result.failure("HAS_ACTIVE_LOANS");
+    }
+    // remove from all reservation queues
+    for (Book book : bookRepository.findAll()) {
+      if (book.getReservationQueue().remove(id)) {
+        bookRepository.save(book);
+      }
     }
     memberRepository.delete(existing.get());
     return Result.success();
